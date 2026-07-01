@@ -7,6 +7,7 @@ GoatPose Benchmark — OKS mAP 计算脚本
 
 import json
 import argparse
+import numpy as np
 from pycocotools.cocoeval import COCOeval
 from pycocotools.coco import COCO
 
@@ -130,6 +131,10 @@ def main():
     coco_dt = coco_gt.loadRes(args.pred)
 
     coco_eval = COCOeval(coco_gt, coco_dt, 'keypoints')
+
+    # 设置自定义 sigmas（19 关键点；默认 COCO sigmas 只有 17 个）
+    coco_eval.params.kpt_oks_sigmas = np.array([0.05] * args.kpt_num)
+
     coco_eval.evaluate()
     coco_eval.accumulate()
     coco_eval.summarize()
